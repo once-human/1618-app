@@ -1,0 +1,4 @@
+// Your Apple team goes in Local.xcconfig next to this file, which Git ignores:
+//   DEVELOPMENT_TEAM = ABCDE12345
+PRODUCT_BUNDLE_IDENTIFIER = in.onkaryaglewad.app1618
+#include? "Local.xcconfig"
