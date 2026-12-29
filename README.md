@@ -36,3 +36,7 @@ Add `DEVELOPMENT_TEAM = <your team>` to `Support/Local.xcconfig` (Git ignores it
 - `App/Shortcuts/`: "Good Night" and "Good Morning", which only call the app and hold no key
 
 Debug builds read `SITE` from the environment, to test against a local copy of the site.
+
+## Licence
+
+[MIT](LICENSE). The Archivo font has [its own licence](Shared/Fonts/Archivo-LICENSE.txt).
