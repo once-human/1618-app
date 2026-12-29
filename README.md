@@ -14,7 +14,7 @@ Will replace the iPhone shortcuts behind [onkaryaglewad.in](https://www.onkaryag
 
 ## Put it on the phone
 
-Add `DEVELOPMENT_TEAM = <your team>` to `Support/Local.xcconfig` (Git ignores it), then run `./renew.sh`.
+Add `DEVELOPMENT_TEAM = <your team>` to `Support/Local.xcconfig` (Git ignores it), then run `./renew.sh`. `./renew.sh --daily` has the Mac renew it before the 7 days run out; `--stop` turns that off.
 
 ## Next
 
