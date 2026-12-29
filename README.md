@@ -1,24 +1,38 @@
 # 1618 for iPhone
 
-Will replace the iPhone shortcuts behind [onkaryaglewad.in](https://www.onkaryaglewad.in) and carry its admin.
+[onkaryaglewad.in](https://www.onkaryaglewad.in) from my phone: it keeps the site up to date by itself and carries the site's admin.
 
-**Step 1 (now): a bare test app.** It finds out what iOS allows. Nothing leaves the phone.
-
-| Question | Where it's tested |
+| Tab | What it does |
 |---|---|
-| Does iOS wake the app when Health changes? | `App/Health.swift` |
-| Does it notice a new town while closed? | `App/Place.swift` |
-| Can the Mac renew the 7-day pass by itself? | `renew.sh` |
+| **Now** | Who's on the site, who's waiting for a reply, what the site says about me |
+| **Talk** | Read and answer visitors' chats |
+| **Posts** | Hide, show or delete songs and guestbook notes |
+| **You** | Status, sleep, place, health, and a switch for everything this phone sends |
+| **Site** | Sources, history, logins, light or dark, log out |
 
-`App/Log.swift` keeps what happened and when, never health numbers or places.
+Also a "Right now" widget (Home Screen and Lock Screen) and Siri: "Good night 1618", "Set my status in 1618".
+
+## What it sends by itself
+
+- **Steps, distance, calories**: when iOS says Health changed, at most about hourly, and never while the phone is locked.
+- **Town**: when I change town. The name and a position rounded to about 10 km, nothing closer.
+- **Sleep and workouts**: off until switched on, because the site is public.
+
+Anything missed is sent next time. Swiping the app closed can stop this until it's opened again. You > Activity lists what happened, without numbers or places.
+
+## Logging in
+
+The site key is used once to get this phone its own login, kept in the keychain. The key itself isn't stored. Disconnect the phone from the web admin, under Privacy. This needs the site's `/api/admin/phone`.
 
 ## Put it on the phone
 
-Add `DEVELOPMENT_TEAM = <your team>` to `Support/Local.xcconfig` (Git ignores it), then run `./renew.sh`. `./renew.sh --daily` has the Mac renew it before the 7 days run out; `--stop` turns that off.
+Add `DEVELOPMENT_TEAM = <your team>` to `Support/Local.xcconfig` (Git ignores it), then run `./renew.sh`. A free Apple account signs for 7 days, so `./renew.sh --daily` has the Mac renew it in time; `--stop` turns that off.
 
-## Next
+## Where things are
 
-2. Website: a login for the phone that can be cancelled
-3. Automatic updates, status, widget, Siri shortcuts
-4. Admin screens
-5. Switch over from the old shortcuts
+- `Shared/`: used by the app and the widget (talking to the site, its data, wording, colours, Siri actions)
+- `App/`: `Health.swift` and `Place.swift` send things, `Store.swift` holds the admin's data, `Views/` has the tabs
+- `Widget/`: the widget
+- `App/Shortcuts/`: "Good Night" and "Good Morning", which only call the app and hold no key
+
+Debug builds read `SITE` from the environment, to test against a local copy of the site.

@@ -54,10 +54,10 @@ if [[ ${1:-} == --if-due && $(left) -ge 4 ]]; then say "Nothing to do: $(left) d
 phone=$(xcrun devicectl list devices 2>/dev/null | awk '/physical/ && /available|connected/' | grep -oE '[0-9A-F]{8}-[0-9A-F]{16}' | head -1) || true
 [[ -n $phone ]] || failed "The iPhone isn't reachable. Will try again next time."
 
-# Xcode keeps using a pass until it runs out, so set this app's old one aside.
+# Xcode keeps using a pass until it runs out, so set the old ones aside (the app's and its widget's).
 aside=$(mktemp -d)
 for p in "$passes"/*.mobileprovision(N); do
-  [[ $(security cms -D -i "$p" 2>/dev/null | plutil -extract Entitlements.application-identifier raw - 2>/dev/null) == *.$id ]] && mv "$p" "$aside/"
+  [[ $(security cms -D -i "$p" 2>/dev/null | plutil -extract Entitlements.application-identifier raw - 2>/dev/null) == *.$id(|.widget) ]] && mv "$p" "$aside/"
 done
 mkdir -p .build
 if ! xcodebuild -project App1618.xcodeproj -scheme App1618 -configuration Release -destination generic/platform=iOS \
@@ -65,7 +65,8 @@ if ! xcodebuild -project App1618.xcodeproj -scheme App1618 -configuration Releas
   for p in "$aside"/*(N); do mv "$p" "$passes/"; done
   failed "Couldn't build it: $(grep -E 'error:' .build/build.log | sort -u | head -5)"
 fi
-until=$(security cms -D -i $app/embedded.mobileprovision 2>/dev/null | plutil -extract ExpirationDate raw -)
+# Whichever runs out first counts.
+until=$(for p in $app/embedded.mobileprovision $app/PlugIns/*/embedded.mobileprovision; do security cms -D -i $p 2>/dev/null | plutil -extract ExpirationDate raw -; done | sort | head -1)
 xcrun devicectl device install app --timeout 90 --device $phone $app > .build/install.log 2>&1 || failed "Built, but it didn't reach the iPhone: $(tail -3 .build/install.log)"
 print $until > .build/installed-until
 say "Renewed. Works until $until"

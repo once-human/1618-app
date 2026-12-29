@@ -1,14 +1,12 @@
 import BackgroundTasks
 import SwiftUI
 
-/// Step 1: a bare app that finds out what iOS will let the real one do.
-/// Nothing here talks to the website.
 @main
 struct App1618: App {
     @UIApplicationDelegateAdaptor(Delegate.self) private var delegate
     @Environment(\.scenePhase) private var phase
     var body: some Scene {
-        WindowGroup { TestView() }
+        WindowGroup { RootView() }
             .onChange(of: phase) { _, now in
                 if now == .active { Log.shared.cameOnScreen() }
                 if now == .background { Delegate.planRefresh() }
@@ -24,8 +22,8 @@ final class Delegate: NSObject, UIApplicationDelegate {
         BGTaskScheduler.shared.register(forTaskWithIdentifier: Self.refresh, using: .main) { task in
             Self.planRefresh()
             let work = Task { @MainActor in
-                Log.shared.add("Regular check-in ran")
-                await Health.shared.read()
+                await Health.shared.sync(why: "regular check-in")
+                await Place.shared.flush()
                 task.setTaskCompleted(success: true)
             }
             task.expirationHandler = { work.cancel() }
