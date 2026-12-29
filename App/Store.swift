@@ -10,6 +10,7 @@ final class Store: ObservableObject {
     @Published private(set) var fetchedAt: Date?
     @Published private(set) var failed: String?
     @Published var toast: Toast?
+    private var lastProblem: String?
     @AppStorage("theme") var theme = "dark"
 
     struct Toast: Equatable { let id = UUID(); let text: String; let bad: Bool }
@@ -58,9 +59,8 @@ final class Store: ObservableObject {
         } catch is CancellationError {
         } catch {
             failed = (error as? Site.Failure)?.text ?? "The site sent something this version doesn't understand."
-            #if DEBUG
-            print("refresh:", error)
-            #endif
+            if let e = error as? DecodingError, failed != lastProblem { Log.shared.add("Couldn't read the site's answer at \(e.place)") }
+            lastProblem = failed
         }
     }
 
@@ -80,5 +80,20 @@ final class Store: ObservableObject {
             say(error.localizedDescription, bad: true)
             return false
         }
+    }
+}
+
+extension DecodingError {
+    /// Which field didn't fit, never what was in it.
+    var place: String {
+        let c: Context, why: String
+        switch self {
+        case .typeMismatch(let t, let x): (c, why) = (x, "expected \(t)")
+        case .valueNotFound(let t, let x): (c, why) = (x, "no \(t)")
+        case .keyNotFound(let k, let x): (c, why) = (x, "missing \(k.stringValue)")
+        case .dataCorrupted(let x): (c, why) = (x, "unreadable")
+        @unknown default: return "an unknown place"
+        }
+        return c.codingPath.map { $0.intValue.map(String.init) ?? $0.stringValue }.joined(separator: ".") + " (" + why + ")"
     }
 }

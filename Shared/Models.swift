@@ -82,7 +82,8 @@ struct Message: Decodable, Identifiable, Equatable {
 
 struct Post: Decodable, Identifiable {
     struct Song: Decodable { let track: String?, artist: String?, art: String?, link: String?, preview: String? }
-    struct Played: Decodable { let count: Int, last: Date }
+    /// How often I've played it since it was sent.
+    struct Played: Decodable { let n: Int }
     let id: ID, kind: String, name: String?, message: String?, song: Song?, hidden: Bool, at: Date, played: Played?
     var isSong: Bool { kind == "song" }
 
@@ -102,6 +103,29 @@ struct Town: Decodable, Identifiable, Equatable {
     let lat: Double, lon: Double, tz: String
     var id: String { "\(city)\(lat)\(lon)" }
     var around: String { [region, country].compactMap { $0 }.joined(separator: ", ") }
+}
+
+/// Lists where one entry the app can't read is left out, instead of losing the whole screen.
+protocol Skippable: Decodable {}
+extension Post: Skippable {}
+extension Thread: Skippable {}
+extension AdminState.HealthDay: Skippable {}
+extension AdminState.Heard: Skippable {}
+extension AdminState.Visit: Skippable {}
+extension AdminState.Phone: Skippable {}
+extension AdminState.Bedtime.Night: Skippable {}
+extension AdminState.Visitors.Spot: Skippable {}
+extension AdminState.Sources.Check: Skippable {}
+extension AdminState.Place.Recent: Skippable {}
+
+private struct Try<T: Decodable>: Decodable {
+    let value: T?
+    init(from d: Decoder) throws { value = try? T(from: d) }
+}
+
+extension KeyedDecodingContainer {
+    func decode<T: Skippable>(_: [T].Type, forKey k: Key) throws -> [T] { try decode([Try<T>].self, forKey: k).compactMap(\.value) }
+    func decodeIfPresent<T: Skippable>(_: [T].Type, forKey k: Key) throws -> [T]? { try decodeIfPresent([Try<T>].self, forKey: k)?.compactMap(\.value) }
 }
 
 /// What the site tells everyone, from /api/live. The widget only needs this.

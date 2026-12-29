@@ -22,7 +22,7 @@ struct PostsView: View {
                 Panel(nil) {
                     if list.isEmpty { Nothing(hidden ? "Nothing hidden." : all.isEmpty ? (songs ? "Nobody's sent a song yet." : "The guestbook is empty.") : "Everything here is hidden from the site.") } else { Rows(list) { row($0) } }
                 }
-                if songs, !all.isEmpty { Text("You've played \(all.filter { ($0.played?.count ?? 0) > 0 }.count) of \(count(all.count, "song")) people sent.").quiet(14) }
+                if songs, !all.isEmpty { Text("You've played \(all.filter { ($0.played?.n ?? 0) > 0 }.count) of \(count(all.count, "song")) people sent.").quiet(14) }
             }
         }
         .onDisappear { player.stop() }
@@ -38,7 +38,7 @@ struct PostsView: View {
             VStack(alignment: .leading, spacing: 3) {
                 if p.isSong { (Text(p.song?.track ?? "A song").fontWeight(.semibold) + Text(p.song?.artist.map { "  \($0)" } ?? "").foregroundColor(.quiet)).type(16, 550) }
                 if let m = p.message { Text(p.isSong ? "“\(m)”" : m).type(16) }
-                Text("\(p.name ?? "No name"), \(ago(p.at))" + (p.isSong ? (p.played.map { $0.count > 0 ? ", played \($0.count)×" : ", not played yet" } ?? ", not played yet") : "")).quiet()
+                Text("\(p.name ?? "No name"), \(ago(p.at))" + (p.isSong ? (p.played.map { ", played \($0.n)×" } ?? ", not played yet") : "")).quiet()
             }
             Spacer(minLength: 0)
             Menu {
